@@ -33,6 +33,16 @@ const universitySchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    website: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
     isActive: {
       type: Boolean,

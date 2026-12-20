@@ -16,10 +16,10 @@ export default function ProtectedRoute({ allowedRoles, children }) {
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     const destinations = {
-      STUDENT: "/student/dashboard",
-      EVENT_ORGANIZER: "/organizer/dashboard",
-      UNIVERSITY_ADMIN: "/university-admin/dashboard",
-      PLATFORM_ADMIN: "/platform-admin/dashboard",
+      STUDENT: "/student",
+      EVENT_ORGANIZER: "/organizer",
+      UNIVERSITY_ADMIN: "/university-admin",
+      PLATFORM_ADMIN: "/platform-admin",
     };
     return <Navigate to={destinations[user.role] || "/events"} replace />;
   }

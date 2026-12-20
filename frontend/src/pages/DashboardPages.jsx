@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, Clock3, Users, Building2, ClipboardCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { eventService, registrationService, universityService, userService } from "../services/resourceServices";
+import {
+  eventService,
+  registrationService,
+  universityApplicationService,
+  universityService,
+  userService,
+} from "../services/resourceServices";
 import { Loading, StatusBadge } from "../components/common";
 
 function StatCard({ icon: Icon, label, value, tone }) {
@@ -120,6 +126,10 @@ export function UniversityAdminDashboard() {
       setPending(pendingResponse.data.data || []);
       setEvents(eventResponse.data.data || []);
       setUsers(userResponse.data.data || []);
+    }).catch(() => {
+      setPending([]);
+      setEvents([]);
+      setUsers([]);
     }).finally(() => setLoading(false));
   }, []);
   if (loading) return <Loading />;
@@ -131,6 +141,7 @@ export function UniversityAdminDashboard() {
         <StatCard icon={CalendarDays} label="Total Events" value={events.length} tone="blue" />
         <StatCard icon={Clock3} label="Pending Approvals" value={pending.length} tone="orange" />
         <StatCard icon={CheckCircle2} label="Published Events" value={events.filter((e) => e.status === "PUBLISHED").length} tone="green" />
+        <StatCard icon={Users} label="University Students" value={users.filter((person) => person.role === "STUDENT").length} tone="purple" />
         <StatCard icon={Users} label="University Users" value={users.length} tone="purple" />
       </div>
       <div className="dashboard-grid">
@@ -147,16 +158,24 @@ export function PlatformAdminDashboard() {
   const [universities, setUniversities] = useState([]);
   const [users, setUsers] = useState([]);
   const [events, setEvents] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [pendingApplications, setPendingApplications] = useState(0);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     Promise.all([
       universityService.list(),
       userService.list({ page: 1, limit: 100 }),
       eventService.list({ page: 1, limit: 100, sort: "-startDate" }),
-    ]).then(([universityResponse, userResponse, eventResponse]) => {
+      universityApplicationService.list({ page: 1, limit: 100 }),
+    ]).then(([universityResponse, userResponse, eventResponse, applicationResponse]) => {
       setUniversities(universityResponse.data.data || []);
       setUsers(userResponse.data.data || []);
       setEvents(eventResponse.data.data || []);
+      const applicationRows = applicationResponse.data.data || [];
+      setApplications(applicationRows);
+      setPendingApplications(
+        applicationRows.filter((application) => application.status === "PENDING").length
+      );
     }).finally(() => setLoading(false));
   }, []);
   if (loading) return <Loading />;
@@ -168,12 +187,24 @@ export function PlatformAdminDashboard() {
         <StatCard icon={Users} label="Users" value={users.length} tone="purple" />
         <StatCard icon={CalendarDays} label="Total Events" value={events.length} tone="orange" />
         <StatCard icon={CheckCircle2} label="Published Events" value={events.filter((e) => e.status === "PUBLISHED").length} tone="green" />
+        <StatCard icon={ClipboardCheck} label="Pending Applications" value={pendingApplications} tone="purple" />
       </div>
       <div className="dashboard-grid">
         <section className="panel"><div className="panel-heading"><div><span>UNIVERSITIES</span><h2>University list</h2></div><Link to="/platform-admin/universities">Manage</Link></div>
           {universities.slice(0, 5).map((university) => <div className="person-row" key={university._id}><div className="avatar avatar-small"><Building2 size={15} /></div><div><strong>{university.name}</strong><span>{university.acronym}</span></div></div>)}
         </section>
         <section className="panel"><div className="panel-heading"><div><span>ACTIVITY</span><h2>Recent events</h2></div></div><EventList events={events} /></section>
+        <section className="panel"><div className="panel-heading"><div><span>AFFILIATIONS</span><h2>Recent applications</h2></div><Link to="/platform-admin/university-applications">Review</Link></div>
+          {applications.length === 0 ? (
+            <div className="empty-inline">No university applications.</div>
+          ) : applications.slice(0, 5).map((application) => (
+            <div className="person-row" key={application._id}>
+              <div className="avatar avatar-small"><Building2 size={15} /></div>
+              <div><strong>{application.universityName}</strong><span>{application.acronym}</span></div>
+              <StatusBadge status={application.status} />
+            </div>
+          ))}
+        </section>
       </div>
     </div>
   );

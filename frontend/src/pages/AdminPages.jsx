@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { eventService, userService, universityService } from "../services/resourceServices";
 import { EmptyState, Loading, Pagination, StatusBadge } from "../components/common";
+import PasswordField from "../components/PasswordField";
 
 export function UniversityApprovalsPage() {
   const [events, setEvents] = useState([]);
@@ -134,7 +135,12 @@ export function UniversityUsersPage() {
         <form className="panel inline-create form-grid" onSubmit={createOrganizer}>
           <label>Name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
           <label>Email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
-          <label>Password<input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
+          <PasswordField
+            label="Password"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            required
+          />
           <div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setShowCreate(false)}>Cancel</button><button className="btn btn-primary">Create</button></div>
         </form>
       )}
@@ -180,7 +186,7 @@ export function PlatformUsersPage() {
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "", universityId: "" });
+  const [form, setForm] = useState({ name: "", email: "", universityId: "" });
 
   const load = async () => {
     const [userResponse, universityResponse] = await Promise.all([
@@ -210,7 +216,7 @@ export function PlatformUsersPage() {
       await userService.createUniversityAdmin(form);
       setMessage("University administrator created.");
       setShowCreate(false);
-      setForm({ name: "", email: "", password: "", universityId: "" });
+      setForm({ name: "", email: "", universityId: "" });
       await load();
     } catch (error) {
       setMessage(error.response?.data?.message || "Unable to create administrator.");
@@ -225,7 +231,6 @@ export function PlatformUsersPage() {
         <form className="panel inline-create form-grid" onSubmit={createUniversityAdmin}>
           <label>Name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
           <label>Email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
-          <label>Password<input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
           <label>University<select value={form.universityId} onChange={(e) => setForm({ ...form, universityId: e.target.value })} required><option value="">Select university</option>{universities.map((u) => <option key={u._id} value={u._id}>{u.name}</option>)}</select></label>
           <div className="form-actions span-2"><button type="button" className="btn btn-secondary" onClick={() => setShowCreate(false)}>Cancel</button><button className="btn btn-primary">Create</button></div>
         </form>

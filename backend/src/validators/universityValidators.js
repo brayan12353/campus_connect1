@@ -12,6 +12,10 @@ export const universityCreateSchema = z
     email: z.email("Invalid email address").trim().toLowerCase(),
     address: z.string().trim().min(2).max(250),
     logo: z.string().trim().max(500).optional(),
+    website: z.string().trim().max(500).optional(),
+    description: z.string().trim().max(3000).optional(),
+    website: z.string().trim().max(500).optional(),
+    description: z.string().trim().max(3000).optional(),
     isActive: z.boolean().optional(),
   })
   .strict();

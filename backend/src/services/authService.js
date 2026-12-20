@@ -14,6 +14,7 @@ export const toSafeUser = (user) => {
 };
 
 export const registerStudent = async ({ name, email, password, universityId }) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
   const university = await University.findOne({
     _id: universityId,
     isActive: true,
@@ -26,7 +27,7 @@ export const registerStudent = async ({ name, email, password, universityId }) =
     throw error;
   }
 
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     const error = new Error("An account with this email already exists");
     error.statusCode = 409;
@@ -36,7 +37,7 @@ export const registerStudent = async ({ name, email, password, universityId }) =
 
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password,
     role: "STUDENT",
     universityId,
@@ -47,11 +48,26 @@ export const registerStudent = async ({ name, email, password, universityId }) =
 };
 
 export const authenticateUser = async ({ email, password }) => {
-  const user = await User.findOne({ email }).select("+password");
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail }).select("+password");
 
   if (!user) {
     const error = new Error("Invalid email or password");
     error.statusCode = 401;
+    throw error;
+  }
+
+  if (user.status === "INVITED") {
+    const error = new Error(
+      "Account setup is pending. Accept the invitation sent to your email."
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (user.status === "SUSPENDED") {
+    const error = new Error("Account is suspended");
+    error.statusCode = 403;
     throw error;
   }
 
@@ -63,7 +79,8 @@ export const authenticateUser = async ({ email, password }) => {
   }
 
   if (user.status !== "ACTIVE") {
-    const error = new Error("Account is suspended or inactive");
+    const message = "Account is suspended or inactive";
+    const error = new Error(message);
     error.statusCode = 403;
     throw error;
   }
@@ -81,4 +98,27 @@ export const authenticateUser = async ({ email, password }) => {
   );
 
   return { token, user: toSafeUser(user) };
+};
+
+export const updateUserProfile = async (actor, data) => {
+  if (data.email) {
+    const duplicate = await User.findOne({
+      email: data.email,
+      _id: { $ne: actor._id },
+    });
+
+    if (duplicate) {
+      const error = new Error("An account with this email already exists");
+      error.statusCode = 409;
+      throw error;
+    }
+  }
+
+  if (data.name !== undefined) actor.name = data.name;
+  if (data.email !== undefined) actor.email = data.email;
+  if (data.avatarUrl !== undefined) actor.avatarUrl = data.avatarUrl;
+  if (data.password !== undefined) actor.password = data.password;
+
+  await actor.save();
+  return toSafeUser(actor);
 };

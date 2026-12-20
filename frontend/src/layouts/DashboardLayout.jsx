@@ -5,7 +5,6 @@ import {
   CalendarDays,
   ChevronDown,
   ClipboardCheck,
-  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -16,27 +15,35 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { ThemeToggle } from "../context/ThemeContext";
+import campusLogo from "../assets/logo campus_connect.jpeg";
 
 const roleNavigation = {
   STUDENT: [
-    ["/student/dashboard", LayoutDashboard, "Overview"],
+    ["/student", LayoutDashboard, "Overview"],
     ["/events", CalendarDays, "Explore Events"],
     ["/student/registrations", ClipboardCheck, "My Registrations"],
+    ["/profile", Users, "Profile"],
   ],
   EVENT_ORGANIZER: [
-    ["/organizer/dashboard", LayoutDashboard, "Overview"],
+    ["/organizer", LayoutDashboard, "Overview"],
     ["/organizer/events", CalendarDays, "My Events"],
     ["/organizer/events/create", CalendarPlus, "Create Event"],
+    ["/profile", Users, "Profile"],
   ],
   UNIVERSITY_ADMIN: [
-    ["/university-admin/dashboard", LayoutDashboard, "Overview"],
+    ["/university-admin", LayoutDashboard, "Overview"],
+    ["/university-admin/events", CalendarDays, "Events"],
     ["/university-admin/approvals", ClipboardCheck, "Pending Approvals"],
     ["/university-admin/users", Users, "Users"],
+    ["/profile", Users, "Profile"],
   ],
   PLATFORM_ADMIN: [
-    ["/platform-admin/dashboard", LayoutDashboard, "Overview"],
+    ["/platform-admin", LayoutDashboard, "Overview"],
     ["/platform-admin/universities", Building2, "Universities"],
+    ["/platform-admin/university-applications", ClipboardCheck, "Applications"],
     ["/platform-admin/users", Users, "Users"],
+    ["/profile", Users, "Profile"],
   ],
 };
 
@@ -60,7 +67,9 @@ export default function DashboardLayout() {
     <div className="app-shell">
       <aside className={`sidebar ${drawerOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
-          <div className="brand-mark"><GraduationCap size={22} /></div>
+          <div className="brand-mark brand-logo-mark">
+            <img src={campusLogo} alt="" />
+          </div>
           <span>CampusConnect</span>
           <button className="icon-button drawer-close" onClick={() => setDrawerOpen(false)}>
             <X size={20} />
@@ -81,12 +90,18 @@ export default function DashboardLayout() {
           ))}
         </nav>
 
-        <div className="sidebar-profile">
-          <div className="avatar">{user?.name?.charAt(0)?.toUpperCase() || "U"}</div>
+        <div className="sidebar-profile sidebar-profile-button">
+          <button className="sidebar-profile-main" type="button" onClick={() => navigate("/profile")}>
+          {user?.avatarUrl ? (
+            <img className="avatar" src={user.avatarUrl} alt="" />
+          ) : (
+            <div className="avatar">{user?.name?.charAt(0)?.toUpperCase() || "U"}</div>
+          )}
           <div className="profile-copy">
             <strong>{user?.name}</strong>
             <span>{user?.role?.replaceAll("_", " ")}</span>
           </div>
+          </button>
           <button className="icon-button" onClick={handleLogout} title="Log out">
             <LogOut size={18} />
           </button>
@@ -106,14 +121,19 @@ export default function DashboardLayout() {
           </button>
           <div className="topbar-actions">
             <button className="icon-button" title="Notifications"><Bell size={19} /></button>
-            <div className="topbar-profile">
-              <div className="avatar avatar-small">{user?.name?.charAt(0)?.toUpperCase()}</div>
+            <ThemeToggle />
+            <button className="topbar-profile" type="button" onClick={() => navigate("/profile")}>
+              {user?.avatarUrl ? (
+                <img className="avatar avatar-small" src={user.avatarUrl} alt="" />
+              ) : (
+                <div className="avatar avatar-small">{user?.name?.charAt(0)?.toUpperCase()}</div>
+              )}
               <div>
                 <strong>{user?.name}</strong>
                 <span>{universityName || user?.role?.replaceAll("_", " ")}</span>
               </div>
               <ChevronDown size={16} />
-            </div>
+            </button>
           </div>
         </header>
         <div className="page-content">

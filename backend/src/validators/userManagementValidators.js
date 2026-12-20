@@ -12,7 +12,6 @@ export const createUniversityAdminSchema = z
   .object({
     name: z.string().trim().min(2).max(100),
     email: z.email("Invalid email address").trim().toLowerCase(),
-    password: securePassword,
     universityId: z
       .string()
       .trim()

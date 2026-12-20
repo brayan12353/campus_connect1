@@ -3,6 +3,7 @@ import { CalendarDays, MapPin, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { eventService } from "../services/resourceServices";
 import { EmptyState, Loading, Pagination } from "../components/common";
+import PublicHeader from "../components/PublicHeader";
 
 export default function PublicEventsPage() {
   const [events, setEvents] = useState([]);
@@ -37,7 +38,9 @@ export default function PublicEventsPage() {
   const categories = [...new Set(events.map((event) => event.category).filter(Boolean))];
 
   return (
-    <div className="public-page">
+    <div className="public-site">
+      <PublicHeader />
+      <div className="public-page">
       <section className="public-hero">
         <div>
           <span className="eyebrow">DISCOVER CAMPUS LIFE</span>
@@ -45,7 +48,7 @@ export default function PublicEventsPage() {
           <p>Explore published university events and join your campus community.</p>
         </div>
         <div className="hero-visual">
-          <div className="hero-date"><strong>18</strong><span>DEC</span></div>
+          <div className="hero-date"><strong><CalendarDays size={30} /></strong><span>CAMPUS</span></div>
           <div className="hero-ring ring-one" />
           <div className="hero-ring ring-two" />
         </div>
@@ -96,6 +99,7 @@ export default function PublicEventsPage() {
           ))}
         </div>}
       <Pagination pagination={pagination} onPageChange={(page) => setFilters({ ...filters, page })} />
+      </div>
     </div>
   );
 }

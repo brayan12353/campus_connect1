@@ -4,6 +4,7 @@ import {
   loginRequest,
   logoutRequest,
   registerRequest,
+  updateProfileRequest,
 } from "../services/authService";
 
 const AuthContext = createContext(null);
@@ -17,7 +18,9 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const initialize = async () => {
-      const token = localStorage.getItem("campusconnect_token");
+      const token =
+        localStorage.getItem("campusconnect_token") ||
+        sessionStorage.getItem("campusconnect_token");
       if (!token) {
         setInitializing(false);
         return;
@@ -29,6 +32,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem("campusconnect_user", JSON.stringify(response.data));
       } catch {
         localStorage.removeItem("campusconnect_token");
+        sessionStorage.removeItem("campusconnect_token");
         localStorage.removeItem("campusconnect_user");
         setUser(null);
       } finally {
@@ -47,9 +51,15 @@ export function AuthProvider({ children }) {
       window.removeEventListener("campusconnect:unauthorized", handleUnauthorized);
   }, []);
 
-  const login = async (credentials) => {
+  const login = async (credentials, remember = true) => {
     const response = await loginRequest(credentials);
-    localStorage.setItem("campusconnect_token", response.data.token);
+    localStorage.removeItem("campusconnect_token");
+    sessionStorage.removeItem("campusconnect_token");
+    if (remember) {
+      localStorage.setItem("campusconnect_token", response.data.token);
+    } else {
+      sessionStorage.setItem("campusconnect_token", response.data.token);
+    }
     localStorage.setItem("campusconnect_user", JSON.stringify(response.data.user));
     setUser(response.data.user);
     return response.data.user;
@@ -65,14 +75,23 @@ export function AuthProvider({ children }) {
       await logoutRequest();
     } finally {
       localStorage.removeItem("campusconnect_token");
+      sessionStorage.removeItem("campusconnect_token");
       localStorage.removeItem("campusconnect_user");
       setUser(null);
     }
   };
 
+  const updateProfile = async (details) => {
+    const response = await updateProfileRequest(details);
+    const refreshed = await getMeRequest();
+    setUser(refreshed.data);
+    localStorage.setItem("campusconnect_user", JSON.stringify(refreshed.data));
+    return response.data;
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, initializing, login, register, logout }}
+      value={{ user, initializing, login, register, logout, updateProfile }}
     >
       {children}
     </AuthContext.Provider>

@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#eef4ff" />
+    <script>
+      (() => {
+        const saved = localStorage.getItem("campusconnect_theme");
+        const theme = saved === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", theme === "dark" ? "#080b18" : "#f4f6ff");
+      })();
+    </script>
     <meta
       name="description"
       content="CampusConnect university event management platform"

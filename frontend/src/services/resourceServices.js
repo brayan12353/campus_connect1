@@ -8,6 +8,21 @@ export const universityService = {
   remove: (id) => api.delete(`/api/universities/${id}`),
 };
 
+export const universityApplicationService = {
+  submit: (data) =>
+    api.post("/api/v1/university-applications/apply", data),
+  list: (params) =>
+    api.get("/api/v1/university-applications", { params }),
+  get: (id) =>
+    api.get(`/api/v1/university-applications/${id}`),
+  approve: (id) =>
+    api.patch(`/api/v1/university-applications/${id}/approve`),
+  reject: (id, rejectionReason) =>
+    api.patch(`/api/v1/university-applications/${id}/reject`, {
+      rejectionReason,
+    }),
+};
+
 export const eventService = {
   list: (params) => api.get("/api/v1/events", { params }),
   get: (id) => api.get(`/api/v1/events/${id}`),
@@ -44,4 +59,8 @@ export const userService = {
     api.post("/api/v1/users/event-organizers", data),
   setStatus: (id, status) =>
     api.patch(`/api/v1/users/${id}/status`, { status }),
+  resendInvitation: (id) =>
+    api.post(`/api/v1/users/${id}/resend-invitation`),
+  universityDirectory: (universityId, params) =>
+    api.get(`/api/v1/users/university/${universityId}`, { params }),
 };

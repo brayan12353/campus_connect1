@@ -19,12 +19,35 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    avatarUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
     password: {
       type: String,
       required: true,
       minlength: 8,
       select: false,
+    },
+    invitationTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    invitationExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    passwordResetTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      default: null,
     },
 
     role: {
@@ -48,7 +71,7 @@ const userSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["ACTIVE", "PENDING", "SUSPENDED"],
+      enum: ["ACTIVE", "PENDING", "INVITED", "SUSPENDED"],
       default: "ACTIVE",
     },
   },

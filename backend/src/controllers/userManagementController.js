@@ -8,6 +8,8 @@ import {
   createEventOrganizer as createEventOrganizerAccount,
   createUniversityAdmin as createUniversityAdminAccount,
   listUsers,
+  listUniversityDirectory,
+  resendUniversityAdminInvitation,
   updateAccountStatus,
 } from "../services/userManagementService.js";
 
@@ -118,6 +120,49 @@ export const changeAccountStatus = async (req, res) => {
       success: true,
       message: `Account ${result.data.status.toLowerCase()} successfully`,
       data: user,
+    });
+  } catch (error) {
+    return sendServiceError(res, error);
+  }
+};
+
+export const resendInvitation = async (req, res) => {
+  try {
+    const user = await resendUniversityAdminInvitation({
+      actor: req.user,
+      targetId: req.params.id,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message:
+        user.invitationDelivery === "ACCEPTED"
+          ? "Invitation resent successfully"
+          : "Invitation account updated, but email delivery failed",
+      data: user,
+    });
+  } catch (error) {
+    return sendServiceError(res, error);
+  }
+};
+
+export const getUniversityDirectory = async (req, res) => {
+  try {
+    const data = await listUniversityDirectory({
+      actor: req.user,
+      universityId: req.params.id,
+      page: Math.max(Number(req.query.page) || 1, 1),
+      limit: Math.min(Math.max(Number(req.query.limit) || 20, 1), 100),
+      role: req.query.role || undefined,
+      status: req.query.status || undefined,
+      search: req.query.search || undefined,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: data.users,
+      users: data.users,
+      pagination: data.pagination,
     });
   } catch (error) {
     return sendServiceError(res, error);

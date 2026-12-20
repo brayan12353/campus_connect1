@@ -6,6 +6,8 @@ import {
   createEventOrganizer,
   createUniversityAdmin,
   getUsers,
+  resendInvitation,
+  getUniversityDirectory,
 } from "../controllers/userManagementController.js";
 
 const router = express.Router();
@@ -36,6 +38,20 @@ router.patch(
   authenticate,
   authorizeRoles("PLATFORM_ADMIN", "UNIVERSITY_ADMIN"),
   changeAccountStatus
+);
+
+router.post(
+  "/:id/resend-invitation",
+  authenticate,
+  authorizeRoles("PLATFORM_ADMIN"),
+  resendInvitation
+);
+
+router.get(
+  "/university/:id",
+  authenticate,
+  authorizeRoles("PLATFORM_ADMIN", "UNIVERSITY_ADMIN"),
+  getUniversityDirectory
 );
 
 export default router;

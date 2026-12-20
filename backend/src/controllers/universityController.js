@@ -1,4 +1,7 @@
 import University from "../models/University.js";
+import User from "../models/User.js";
+import Event from "../models/Event.js";
+import { sendUniversityRegistrationEmail } from "../services/emailService.js";
 import {
   universityCreateSchema,
   universityIdSchema,
@@ -37,7 +40,8 @@ export const createUniversity = async (req, res) => {
   }
 
   try {
-    const { name, acronym, email, address, logo, isActive } = result.data;
+    const { name, acronym, email, address, logo, website, description, isActive } =
+      result.data;
 
     const university = await University.create({
       name,
@@ -45,13 +49,42 @@ export const createUniversity = async (req, res) => {
       email,
       address,
       logo,
+      website,
+      description,
       isActive,
     });
+
+    let emailStatus = {
+      status: "PENDING",
+      recipient: university.email,
+    };
+
+    try {
+      const emailResult = await sendUniversityRegistrationEmail({
+        to: university.email,
+        universityName: university.name,
+      });
+      emailStatus = {
+        status: "SMTP_ACCEPTED",
+        recipient: university.email,
+        messageId: emailResult?.messageId || null,
+      };
+    } catch (error) {
+      emailStatus = {
+        status: "FAILED",
+        recipient: university.email,
+        reason:
+          error.code === "SMTP_NOT_CONFIGURED"
+            ? "SMTP_NOT_CONFIGURED"
+            : "EMAIL_PROVIDER_REJECTED",
+      };
+    }
 
     res.status(201).json({
       success: true,
       message: "University created successfully",
       data: university,
+      emailStatus,
     });
   } catch (error) {
     return universityServiceError(res, error);
@@ -150,8 +183,7 @@ export const deleteUniversity = async (req, res) => {
 
   try {
     const { id } = result.data;
-
-    const university = await University.findByIdAndDelete(id);
+    const university = await University.findById(id);
 
     if (!university) {
       return res.status(404).json({
@@ -159,6 +191,32 @@ export const deleteUniversity = async (req, res) => {
         message: "University not found",
       });
     }
+
+    const protectedIdentity =
+      university.acronym?.toUpperCase() === "IUGET" ||
+      university.name?.toUpperCase().includes("IUGET");
+
+    if (protectedIdentity) {
+      return res.status(409).json({
+        success: false,
+        message: "IUGET is a protected university record and cannot be deleted",
+      });
+    }
+
+    const [linkedUsers, linkedEvents] = await Promise.all([
+      User.exists({ universityId: university._id }),
+      Event.exists({ universityId: university._id }),
+    ]);
+
+    if (linkedUsers || linkedEvents) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "This university has linked accounts or events and cannot be deleted",
+      });
+    }
+
+    await University.deleteOne({ _id: university._id });
 
     res.status(200).json({
       success: true,
